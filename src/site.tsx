@@ -1,4 +1,4 @@
-import { Archive, BookOpen, Home, Search, Tags } from "lucide-react";
+import { Archive, BookOpen, Home, Search, Tags, Users } from "lucide-react";
 import { NoteIndex } from "./note-index";
 import { Article } from "./article";
 import type { Note, NotePreview } from "./note-model";
@@ -20,6 +20,7 @@ export function Site({ root, view, notes, note }: SitePage) {
           <a href={root} aria-current={view === "home" ? "page" : undefined}><Home size={16} />首页</a>
           <a href={root + "archives/"} aria-current={view === "archive" ? "page" : undefined}><Archive size={16} />归档</a>
           <a href={root + "tags/"} aria-current={view === "tags" ? "page" : undefined}><Tags size={16} />标签</a>
+          <a className="association-link" href="https://solve-notes-club.qingcen666.chatgpt.site/"><Users size={16} />协会入口</a>
         </nav>
         <div className="nav-actions">
           <a href={root + "?focus=search#notes-list"} className="icon-button" aria-label="搜索笔记"><Search size={20} /></a>

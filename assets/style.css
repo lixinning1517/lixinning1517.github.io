@@ -36,6 +36,7 @@ svg { flex: none; vertical-align: middle; }
 .nav-actions { justify-self: end; }
 .nav-links a, .icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; color: var(--muted); min-height: 41px; padding: 8px 13px; border-radius: 9px; font-size: .9rem; font-weight: 650; white-space: nowrap; }
 .nav-links a:hover, .nav-links a[aria-current], .icon-button:hover { background: #edf2f8; color: var(--navy); }
+.nav-links .association-link { color: #29496b; }
 .icon-button { width: 40px; padding: 0; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 43px; border: 1px solid transparent; border-radius: 9px; padding: 8px 14px; font-size: .9rem; font-weight: 700; white-space: nowrap; transition: background-color .15s, border-color .15s; }
 
@@ -225,6 +226,9 @@ svg { flex: none; vertical-align: middle; }
   .mobile-toc nav { display: grid; gap: 5px; margin-top: 6px; padding-left: 15px; color: var(--muted); font-size: .92rem; }
 }
 @media (max-width: 400px) {
+  .navigation { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 0 8px; padding-block: 4px; }
+  .nav-links { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; }
+  .nav-actions { grid-column: 2; grid-row: 1; }
   .navigation .write-link span { display: none; }
   .navigation .write-link { min-width: 34px; }
   .nav-links a { padding: 6px 5px; }
