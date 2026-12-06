@@ -3,7 +3,7 @@ import { Site, type SitePage } from "./site";
 export { parseNote, toPreview } from "./note-model";
 
 function PageDocument({ page, content }: { page: SitePage; content: string }) {
-  const title = page.note?.title ?? (page.view === "archive" ? "笔记归档" : page.view === "tags" ? "笔记标签" : "");
+  const title = page.note?.title ?? (page.view === "archive" ? "笔记归档" : page.view === "tags" ? "笔记标签" : page.view === "online" ? "阅读笔记" : "");
   // Encode markup-significant characters inside the inert data script.
   const data = JSON.stringify(page).replaceAll("<", "\\u003c");
   return <html lang="zh-CN">

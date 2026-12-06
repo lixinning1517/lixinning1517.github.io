@@ -19,7 +19,7 @@ export type NoteInput = {
   published: boolean;
 };
 
-export type Note = NoteInput & { slug: string; revision: number; sample?: boolean };
+export type Note = NoteInput & { slug: string; sample?: boolean; online?: boolean };
 export type NotePreview = Omit<Note, "body"> & { minutes: number };
 
 export function getCategory(name: string) {

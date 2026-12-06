@@ -3,6 +3,7 @@ import { CopyButton } from "./copy-button";
 import { Markdown } from "./markdown";
 import { parseMarkdown } from "./markdown-blocks";
 import { displayDate, getCategory, toPreview, type Note, type NotePreview } from "./note-model";
+import { noteHref } from "./online-notes";
 
 export function Article({ root, note, notes }: { root: string; note: Note; notes: NotePreview[] }) {
   const { minutes } = toPreview(note);
@@ -39,7 +40,7 @@ export function Article({ root, note, notes }: { root: string; note: Note; notes
           <h2><List size={19} />文章目录</h2>
           <nav aria-label="文章目录">{headings.map((item) => <a key={item.id} href={"#" + item.id} data-depth={item.depth}>{item.text}</a>)}</nav>
         </section>}
-        {related.length > 0 && <section className="side-card related"><h2><BookOpen size={18} />更多笔记</h2>{related.map((item) => <a href={root + "posts/" + item.slug + "/"} key={item.slug}>{item.title}</a>)}</section>}
+        {related.length > 0 && <section className="side-card related"><h2><BookOpen size={18} />更多笔记</h2>{related.map((item) => <a href={noteHref(root, item)} key={item.slug}>{item.title}</a>)}</section>}
       </aside>
     </div>
   </main>;

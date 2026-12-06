@@ -1,6 +1,6 @@
 # 解题手记 · GitHub Pages 版
 
-这个目录可单独推到 GitHub。站点保留首页、分类、标签、搜索、归档和独立文章页。发布流程由 GitHub Actions 执行，笔记保存在仓库的 Markdown 文件里。
+这是公开博客前端，保留首页、分类、标签、搜索、归档和独立文章页。GitHub Actions 负责发布前端，公开笔记也可以由写作后台即时发布。
 
 ## 首次发布
 
@@ -19,13 +19,17 @@
 
 [GitHub Pages 官方发布说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-## 写一篇笔记
+## 在线写作
+
+在博客顶部点「写笔记」，使用站主的 ChatGPT 账号登录，编辑 Markdown 后点「发布到公开博客」。博客会从写作后台读取已发布笔记。草稿和文章也可以在「管理笔记」里继续编辑。
+
+## 仓库中的 Markdown 笔记
 
 把 [写作模板](content/template.md) 复制到 `content/posts/`，例如 `content/posts/my-first-note.md`。文件名决定文章链接 `/posts/my-first-note/`。分类可用 `Web`、`Pwn`、`Reverse`、`Crypto`、`Misc`、`算法` 和 `其他`。正文可以加入标题、代码块、表格和图片。截图可放在 `assets/` 下，用 `![截图](assets/my-screenshot.png)` 引用。
 
 也可以直接在 GitHub 网页的 `content/posts/` 里选择 **Add file → Create new file**，粘贴模板并填写正文。提交到 `main` 后，Actions 会更新网页。首篇正式笔记发布后，首页会展示正式笔记，示例仍可通过原链接打开。
 
-GitHub Pages 版从仓库读取文章。Sites 私有站的在线编辑器和数据库内容是独立的。个人公开仓库中的 Markdown 源文件也可由访客查看，推送前请确认内容适合公开。
+博客也会继续展示仓库里的正式文章。在线笔记由写作后台存储，仓库里的 Markdown 源文件可由访客查看。
 
 ## 本地预览
 

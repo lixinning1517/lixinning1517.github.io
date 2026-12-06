@@ -8,7 +8,10 @@ const root = fileURLToPath(new URL("./", import.meta.url));
 const postsDirectory = join(root, "content", "posts");
 const output = join(root, "dist");
 const rendererFile = join(root, ".build", "render.mjs");
-const jsx = { absWorkingDir: root, bundle: true, jsx: "automatic", logLevel: "warning" };
+const jsx = {
+  absWorkingDir: root, bundle: true, jsx: "automatic", logLevel: "warning",
+  define: { "process.env.BLOG_WRITER_ORIGIN": JSON.stringify(process.env.BLOG_WRITER_ORIGIN ?? "") },
+};
 
 await build({
   ...jsx, entryPoints: ["src/render.tsx"], outfile: rendererFile,
@@ -50,7 +53,7 @@ await cp(join(root, "assets"), join(output, "assets"), { recursive: true });
 await build({
   ...jsx, entryPoints: ["src/client.tsx"], outfile: join(output, "assets", "site.js"),
   platform: "browser", format: "iife", target: "es2022", minify: true,
-  define: { "process.env.NODE_ENV": '"production"' },
+  define: { ...jsx.define, "process.env.NODE_ENV": '"production"' },
 });
 
 async function writePage(parts, page) {
@@ -63,6 +66,7 @@ await Promise.all([
   writePage([], { root: "./", view: "home" }),
   writePage(["archives"], { root: "../", view: "archive" }),
   writePage(["tags"], { root: "../", view: "tags" }),
+  writePage(["read"], { root: "../", view: "online" }),
   ...posts.map((note) => writePage(["posts", note.slug], { root: "../../", view: "article", note })),
   writeFile(join(output, ".nojekyll"), ""),
 ]);

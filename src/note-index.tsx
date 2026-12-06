@@ -2,12 +2,14 @@ import { Archive, BookOpen, CalendarDays, Clock3, FileText, FolderOpen, ListFilt
 import { useEffect, useRef, useState } from "react";
 import { categories, displayDate, getCategory, type NotePreview } from "./note-model";
 import { CategoryIcon } from "./category-icon";
+import { noteHref } from "./online-notes";
 
 type View = "home" | "archive" | "tags";
 type Props = {
   notes: NotePreview[];
   root: string;
   view: View;
+  feedError: boolean;
 };
 
 function NoteCard({ note, root }: { note: NotePreview; root: string }) {
@@ -20,7 +22,7 @@ function NoteCard({ note, root }: { note: NotePreview; root: string }) {
         <time dateTime={note.date}><CalendarDays size={13} />{displayDate(note.date)}</time>
         {note.sample && <span className="sample-label">示例</span>}
       </div>
-      <h3><a href={root + "posts/" + note.slug + "/"}>{note.title}</a></h3>
+      <h3><a href={noteHref(root, note)}>{note.title}</a></h3>
       {note.summary && <p>{note.summary}</p>}
       <div className="note-bottom">
         <div className="chip-row">{note.tags.map((tag) => <a className="mini-tag" key={tag} href={root + "tags/?tag=" + encodeURIComponent(tag)}>{"#" + tag}</a>)}</div>
@@ -30,7 +32,7 @@ function NoteCard({ note, root }: { note: NotePreview; root: string }) {
   </article>;
 }
 
-export function NoteIndex({ notes, root, view }: Props) {
+export function NoteIndex({ notes, root, view, feedError }: Props) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [tag, setTag] = useState("");
@@ -86,6 +88,7 @@ export function NoteIndex({ notes, root, view }: Props) {
 
     <div className="index-grid" id="notes-list">
       <section className="results-panel" aria-label={title}>
+        {feedError && <p className="feed-notice" role="status">在线笔记暂时无法加载，请稍后刷新。</p>}
         <div className="section-header">
           {view === "home" ? <h2><span></span>{title}</h2> : <h2><span></span>笔记列表</h2>}
           <label className="search-box">
@@ -102,7 +105,7 @@ export function NoteIndex({ notes, root, view }: Props) {
         </div>}
         {((view === "tags" && category) || search || tag || category) && <div className="active-filters"><span aria-live="polite">{filtered.length} 篇笔记{category ? " · " + category : ""}{tag ? " · #" + tag : ""}</span><button type="button" onClick={reset}><X size={14} />清除筛选</button></div>}
         {filtered.length === 0 ? <div className="empty-state"><Search size={27} /><h3>没有找到相关笔记</h3><button className="button subtle" type="button" onClick={reset}>查看全部</button></div>
-          : view === "archive" ? <div className="archive-list">{years.map((year) => <section key={year}><h3>{year} 年</h3>{filtered.filter((note) => note.date.startsWith(year)).map((note) => <a href={root + "posts/" + note.slug + "/"} key={note.slug}><time dateTime={note.date}>{displayDate(note.date).slice(5)}</time><strong>{note.title}</strong><span>{note.category}</span></a>)}</section>)}</div>
+          : view === "archive" ? <div className="archive-list">{years.map((year) => <section key={year}><h3>{year} 年</h3>{filtered.filter((note) => note.date.startsWith(year)).map((note) => <a href={noteHref(root, note)} key={note.slug}><time dateTime={note.date}>{displayDate(note.date).slice(5)}</time><strong>{note.title}</strong><span>{note.category}</span></a>)}</section>)}</div>
           : <div className="note-stack">{filtered.map((note) => <NoteCard key={note.slug} note={note} root={root} />)}</div>}
       </section>
       <aside className="side-stack" aria-label="笔记索引">
