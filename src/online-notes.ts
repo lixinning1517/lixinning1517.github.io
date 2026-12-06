@@ -5,6 +5,11 @@ export const WRITER_URL = writerOrigin + "/write";
 const feed = writerOrigin + "/api/public-notes";
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 
+export function uploadedImageUrl(path: string) {
+  const match = path.match(/^\/api\/note-images\/([^/]+)\/([^/]+)$/);
+  return match && uuid.test(match[1]) && uuid.test(match[2]) ? writerOrigin + path : null;
+}
+
 export function noteHref(root: string, note: Pick<Note, "slug" | "online">) {
   return note.online ? root + "read/?note=" + encodeURIComponent(note.slug) : root + "posts/" + note.slug + "/";
 }
