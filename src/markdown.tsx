@@ -1,8 +1,11 @@
 import { createElement, type ReactNode } from "react";
 import { CopyButton } from "./copy-button";
 import type { Block } from "./markdown-blocks";
+import { uploadedImageUrl } from "./online-notes";
 
 function safeUrl(value: string, image: boolean, root: string) {
+  const uploaded = image ? uploadedImageUrl(value) : null;
+  if (uploaded) return uploaded;
   if (/^\/?assets\/[\p{Letter}\p{Number}_./%#?&=+-]+$/u.test(value)) {
     return root + value.replace(/^\//, "");
   }
