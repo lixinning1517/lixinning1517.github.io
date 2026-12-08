@@ -1,5 +1,5 @@
-import { BookOpen, CalendarDays, Clock3, List, Paperclip } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowLeft, BookOpen, CalendarDays, Clock3, List, Paperclip } from "lucide-react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { AttachmentCard } from "./attachment";
 import { CopyButton } from "./copy-button";
 import { Markdown } from "./markdown";
@@ -57,9 +57,21 @@ export function Article({ root, note, notes }: { root: string; note: Note; notes
   const active = useActiveHeading(toc.map((item) => item.id));
   const tone = getCategory(note.category).tone;
 
+  function handleBack(event: MouseEvent<HTMLAnchorElement>) {
+    try {
+      if (window.history.length > 1 && document.referrer && new URL(document.referrer).origin === window.location.origin) {
+        event.preventDefault();
+        window.history.back();
+      }
+    } catch { /* fall back to href */ }
+  }
+
   return <main id="main-content" className="wrap site-main post-main">
     <div className="reading-progress" aria-hidden="true" style={{ transform: "scaleX(" + progress + ")" }} />
-    <nav className="trail" aria-label="当前位置"><a href={root}>~</a><span>/</span><a href={root + "archives/"}>notes</a><span>/</span><span>{note.category.toLowerCase()}</span></nav>
+    <div className="post-topbar">
+      <a className="back-btn" href={root + "#notes-list"} onClick={handleBack}><ArrowLeft size={16} /><span>返回上一级</span></a>
+      <nav className="trail" aria-label="当前位置"><a href={root}>~</a><span>/</span><a href={root + "archives/"}>notes</a><span>/</span><span>{note.category.toLowerCase()}</span></nav>
+    </div>
     <header className={"post-hero hero-tone-" + tone}>
       <div className="post-hero-inner">
         <div className="note-meta">
@@ -90,6 +102,9 @@ export function Article({ root, note, notes }: { root: string; note: Note; notes
             {attachments.map(({ item, resolved }) => resolved && <AttachmentCard key={item.file} resolved={resolved} label={item.file.split("/").pop() ?? item.file} title={item.title} note={item.note} info={resolved.key ? note.files?.[resolved.key] : undefined} />)}
           </div>
         </section>}
+        <div className="article-footer-nav">
+          <a className="back-btn" href={root + "#notes-list"} onClick={handleBack}><ArrowLeft size={16} /><span>返回上一级</span></a>
+        </div>
       </article>
       <aside className="side-stack post-sidebar">
         {toc.length > 1 && <section className="side-card toc">
