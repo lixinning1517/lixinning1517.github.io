@@ -1,10 +1,12 @@
 import { createElement, type ReactNode } from "react";
+import { AttachmentCard } from "./attachment";
 import { CopyButton } from "./copy-button";
 import type { Block } from "./markdown-blocks";
-import { uploadedImageUrl } from "./online-notes";
+import type { FileInfo } from "./note-model";
+import { resolveAttachment, uploadedFileUrl, uploadedImageUrl } from "./online-notes";
 
 function safeUrl(value: string, image: boolean, root: string) {
-  const uploaded = image ? uploadedImageUrl(value) : null;
+  const uploaded = image ? uploadedImageUrl(value) : uploadedFileUrl(value);
   if (uploaded) return uploaded;
   if (/^\/?assets\/[\p{Letter}\p{Number}_./%#?&=+-]+$/u.test(value)) {
     return root + value.replace(/^\//, "");
@@ -39,11 +41,24 @@ function inline(text: string, root: string): ReactNode[] {
   return parts;
 }
 
-function renderBlock(block: Block, index: number, root: string) {
+type Context = { root: string; files?: Record<string, FileInfo>; highlights?: Record<number, string> };
+
+function renderBlock(block: Block, index: number, { root, files, highlights }: Context) {
   const format = (text: string) => inline(text, root);
   switch (block.kind) {
     case "heading": return createElement("h" + block.depth, { id: block.id, key: index }, format(block.text));
-    case "code": return <div className="code-block" key={index}><div><span>{block.language || "TEXT"}</span><CopyButton value={block.text} /></div><pre><code>{block.text}</code></pre></div>;
+    case "code": {
+      const html = highlights?.[index];
+      return <div className="code-block" key={index}>
+        <div className="code-bar"><span className="code-dots" aria-hidden="true"><i /><i /><i /></span><span className="code-lang">{block.language || "text"}</span><CopyButton value={block.text} /></div>
+        {html ? <pre className="shiki-pre"><code dangerouslySetInnerHTML={{ __html: html }} /></pre> : <pre><code>{block.text}</code></pre>}
+      </div>;
+    }
+    case "attachment": {
+      const resolved = resolveAttachment(block.href, root);
+      if (!resolved) return <p key={index}>{block.label}</p>;
+      return <AttachmentCard key={index} resolved={resolved} label={block.label} info={resolved.key ? files?.[resolved.key] : undefined} />;
+    }
     case "list": return createElement(block.ordered ? "ol" : "ul", { key: index }, block.items.map((item, at) => <li key={at}>{format(item)}</li>));
     case "table": return <div className="table-wrap" key={index}><table><thead><tr>{block.rows[0].map((cell, i) => <th scope="col" key={i}>{format(cell)}</th>)}</tr></thead><tbody>{block.rows.slice(1).map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{format(cell)}</td>)}</tr>)}</tbody></table></div>;
     case "quote": return <blockquote key={index}>{format(block.text)}</blockquote>;
@@ -52,6 +67,6 @@ function renderBlock(block: Block, index: number, root: string) {
   }
 }
 
-export function Markdown({ blocks, root }: { blocks: Block[]; root: string }) {
-  return <div className="markdown-body">{blocks.map((block, index) => renderBlock(block, index, root))}</div>;
+export function Markdown({ blocks, ...context }: { blocks: Block[] } & Context) {
+  return <div className="markdown-body">{blocks.map((block, index) => renderBlock(block, index, context))}</div>;
 }

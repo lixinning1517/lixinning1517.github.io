@@ -1,7 +1,9 @@
-import { Archive, BookOpen, CalendarDays, Clock3, FileText, FolderOpen, ListFilter, Search, Tag, Tags, X } from "lucide-react";
+import { Archive, BookOpen, CalendarDays, Clock3, FileText, FolderOpen, ListFilter, Paperclip, Search, Tag, Tags, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { categories, displayDate, getCategory, type NotePreview } from "./note-model";
 import { CategoryIcon } from "./category-icon";
+import { MatrixRain } from "./effects";
+import { OPEN_PALETTE } from "./command-palette";
 import { noteHref } from "./online-notes";
 
 type View = "home" | "archive" | "tags";
@@ -13,7 +15,7 @@ type Props = {
 };
 
 function NoteCard({ note, root }: { note: NotePreview; root: string }) {
-  return <article className="note-card">
+  return <article className={"note-card card-tone-" + getCategory(note.category).tone}>
     <CategoryIcon name={note.category} />
     <div className="note-card-content">
       <div className="note-meta">
@@ -27,6 +29,7 @@ function NoteCard({ note, root }: { note: NotePreview; root: string }) {
       <div className="note-bottom">
         <div className="chip-row">{note.tags.map((tag) => <a className="mini-tag" key={tag} href={root + "tags/?tag=" + encodeURIComponent(tag)}>{"#" + tag}</a>)}</div>
         <span className="duration"><Clock3 size={13} />{note.minutes} 分钟</span>
+        {(note.fileCount ?? 0) > 0 && <span className="file-badge" title="含附件"><Paperclip size={13} />{note.fileCount}</span>}
       </div>
     </div>
   </article>;
@@ -69,17 +72,28 @@ export function NoteIndex({ notes, root, view, feedError }: Props) {
   return <main className="wrap site-main" id="main-content">
     {view === "home" ? <div className="hero-wrap">
       <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-content">
-          <div className="hero-kicker"><span></span> CTF WRITEUP JOURNAL</div>
-          <h1 id="hero-title">解题手记<span aria-hidden="true" /></h1>
-          <p>记录每一道题的思路、踩坑与复盘。</p>
-          <a href="#notes-list" className="button hero-button"><BookOpen size={18} />浏览笔记</a>
+        <MatrixRain />
+        <div className="hero-grid" aria-hidden="true" />
+        <div className="terminal">
+          <div className="terminal-bar" aria-hidden="true"><span className="code-dots"><i /><i /><i /></span><span>root@ctf: ~/writeups — zsh</span></div>
+          <div className="terminal-body">
+            <p className="prompt" aria-hidden="true"><span className="ps1">root@ctf</span>:<span className="path">~/writeups</span>$ <span className="typed">cat README.md</span></p>
+            <div className="hero-kicker"><span></span> CTF WRITEUP JOURNAL</div>
+            <h1 id="hero-title" className="glitch" data-text="解题手记">解题手记</h1>
+            <p className="hero-lead">记录每一道题的思路、踩坑与复盘。<span className="hero-sub">Pwn · Reverse · Web · Crypto · Misc</span></p>
+            <div className="hero-actions">
+              <a href="#notes-list" className="button hero-button"><BookOpen size={18} />浏览笔记</a>
+              <button type="button" className="button ghost-button" onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE))}><Search size={17} />快速搜索<kbd>Ctrl K</kbd></button>
+            </div>
+            <p className="prompt prompt-idle" aria-hidden="true"><span className="ps1">root@ctf</span>:<span className="path">~/writeups</span>$ <span className="cursor" /></p>
+          </div>
         </div>
       </section>
       <div className="stats" aria-label="笔记统计">
         <div><FileText size={21} /><strong>{notes.length}</strong><span>篇笔记</span></div>
         <div><FolderOpen size={21} /><strong>{counts.size}</strong><span>个分类</span></div>
         <div><Tag size={21} /><strong>{tags.length}</strong><span>个标签</span></div>
+        <div><Paperclip size={21} /><strong>{notes.reduce((sum, note) => sum + (note.fileCount ?? 0), 0)}</strong><span>个附件</span></div>
       </div>
     </div> : <div className="inner-heading">
       <span className="inner-heading-icon">{view === "archive" ? <Archive size={24} /> : <Tags size={24} />}</span>
