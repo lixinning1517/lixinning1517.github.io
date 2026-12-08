@@ -5,6 +5,13 @@ category: "Pwn"
 platform: "CTFshow"
 tags: ["Pwn", "栈溢出", "ret2text", "32位", "ROP"]
 summary: "程序将 system 与 \"/bin/sh\" 拆开存放；通过 22 字节溢出覆盖返回地址为 system@plt（0x080483A0），并按 32 位 cdecl 栈传参传入 .rodata 中的 \"/bin/sh\" 地址（0x08048750）获取 shell。"
+attachments:
+  - file: "files/pwn"
+    title: "题目附件 pwn"
+    note: "ELF 可执行文件"
+  - file: "files/exp.py"
+    title: "EXP 脚本"
+    note: "pwntools 解题脚本"
 ---
 
 ## 题目信息

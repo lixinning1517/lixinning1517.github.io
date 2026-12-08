@@ -5,6 +5,13 @@ category: "Pwn"
 platform: "CTFshow"
 tags: ["Pwn", "栈溢出", "ROP", "64位", "栈对齐"]
 summary: "64 位程序下将 system 与 \"/bin/sh\" 拆开存放；利用 offset = 18 溢出，通过 ret 对齐栈后，用 pop rdi ; ret 将 \".rodata\" 中的 \"/bin/sh\"（0x400808）传入 RDI 并调用 system@plt（0x400520）。"
+attachments:
+  - file: "files/pwn"
+    title: "题目附件 pwn"
+    note: "ELF 可执行文件"
+  - file: "files/exp.py"
+    title: "EXP 脚本"
+    note: "pwntools 解题脚本"
 ---
 
 ## 题目信息

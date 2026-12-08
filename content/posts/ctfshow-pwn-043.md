@@ -5,6 +5,13 @@ category: "Pwn"
 platform: "CTFshow"
 tags: ["Pwn", "栈溢出", "ROP", "32位", "bss段", "二次溢出"]
 summary: "程序既没有 \"/bin/sh\" 也没有 \"sh\" 替代字符串；通过第 1 次溢出调用 gets(buf2) 将 \"/bin/sh\" 写入固定的 .bss 段符号并跳回 main，再通过第 2 次溢出调用 system(buf2) 获取 shell。"
+attachments:
+  - file: "files/pwn"
+    title: "题目附件 pwn"
+    note: "ELF 可执行文件"
+  - file: "files/exp.py"
+    title: "EXP 脚本"
+    note: "pwntools 解题脚本"
 ---
 
 ## 题目信息

@@ -5,6 +5,13 @@ category: "Pwn"
 platform: "CTFshow"
 tags: ["Pwn", "栈溢出", "ROP", "64位", "栈对齐"]
 summary: "64 位版本下利用 useful() 中的 \"sh\" 字符串（0x400872）替代 \"/bin/sh\"；通过 offset = 18 溢出，使用 ret（0x40053e）对齐栈后，再用 pop rdi ; ret（0x400843）传参调用 system@plt（0x400560）。"
+attachments:
+  - file: "files/pwn"
+    title: "题目附件 pwn"
+    note: "ELF 可执行文件"
+  - file: "files/exp.py"
+    title: "EXP 脚本"
+    note: "pwntools 解题脚本"
 ---
 
 ## 题目信息

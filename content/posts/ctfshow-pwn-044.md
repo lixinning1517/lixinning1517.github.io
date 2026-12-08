@@ -5,6 +5,13 @@ category: "Pwn"
 platform: "CTFshow"
 tags: ["Pwn", "栈溢出", "ROP", "64位", "bss段", "二次溢出"]
 summary: "64 位程序既没有 \"/bin/sh\" 也没有替代字符串；通过 pop rdi ; ret 配合 gets(buf2) 将 \"/bin/sh\" 写入 .bss 并跳回 main，再经由 ret 栈对齐后调用 system(buf2) 获取 shell。"
+attachments:
+  - file: "files/pwn"
+    title: "题目附件 pwn"
+    note: "ELF 可执行文件"
+  - file: "files/exp.py"
+    title: "EXP 脚本"
+    note: "pwntools 解题脚本"
 ---
 
 ## 题目信息
@@ -12,7 +19,7 @@ summary: "64 位程序既没有 \"/bin/sh\" 也没有替代字符串；通过 po
 - **题目名称**：`pwn_044`
 - **题目来源**：CTFshow — PWN — 入门（`03_栈溢出`）
 - **题面描述**：64 位的 `system()`；但是好像没 `"/bin/sh"`，上面的办法不行了，想想办法（`This time there is no replacement! How to do?`）
-- **题目附件**：[下载题目附件 pwn](/assets/posts/ctfshow-pwn-044/pwn)
+- **题目附件**：[📎 pwn](/assets/posts/ctfshow-pwn-044/files/pwn)
 
 使用 `checksec pwn` 查看程序架构与保护机制：
 

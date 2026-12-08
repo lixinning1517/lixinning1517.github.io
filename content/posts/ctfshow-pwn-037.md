@@ -5,6 +5,13 @@ category: "Pwn"
 platform: "CTFshow"
 tags: ["Pwn", "栈溢出", "ret2text", "32位"]
 summary: "利用 read 读入长度大于缓冲区造成的栈溢出（offset = 22），覆盖返回地址跳转至 backdoor() 执行 system(\"/bin/sh\")。"
+attachments:
+  - file: "files/pwn"
+    title: "题目附件 pwn"
+    note: "ELF 可执行文件"
+  - file: "files/exp.py"
+    title: "EXP 脚本"
+    note: "pwntools 解题脚本"
 ---
 
 ## 题目信息

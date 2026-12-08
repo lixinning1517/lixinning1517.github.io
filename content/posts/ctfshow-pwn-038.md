@@ -5,6 +5,13 @@ category: "Pwn"
 platform: "CTFshow"
 tags: ["Pwn", "栈溢出", "ret2text", "64位", "栈对齐"]
 summary: "64 位程序利用 read 栈溢出（offset = 18），配合 ret gadget 满足 x86-64 16 字节栈对齐后跳转至 backdoor() 获取 shell。"
+attachments:
+  - file: "files/pwn"
+    title: "题目附件 pwn"
+    note: "ELF 可执行文件"
+  - file: "files/exp.py"
+    title: "EXP 脚本"
+    note: "pwntools 解题脚本"
 ---
 
 ## 题目信息

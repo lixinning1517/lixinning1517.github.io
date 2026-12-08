@@ -5,6 +5,13 @@ category: "Pwn"
 platform: "CTFshow"
 tags: ["Pwn", "栈溢出", "ROP", "32位", "ret2text"]
 summary: "程序没有 \"/bin/sh\" 字符串但存在 useful() 中的 \"sh\"；利用 22 字节溢出调用 system@plt（0x080483D0），并解析为何 ROPgadget 搜出的多个 sh 地址中只有 0x080487ba 有效。"
+attachments:
+  - file: "files/pwn"
+    title: "题目附件 pwn"
+    note: "ELF 可执行文件"
+  - file: "files/exp.py"
+    title: "EXP 脚本"
+    note: "pwntools 解题脚本"
 ---
 
 ## 题目信息
