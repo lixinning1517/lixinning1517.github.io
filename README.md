@@ -31,6 +31,28 @@
 
 博客也会继续展示仓库里的正式文章。在线笔记由写作后台存储，仓库里的 Markdown 源文件可由访客查看。
 
+## 附件上传与引用
+
+文章支持行内附件卡片与文末「附件下载」区块，构建时自动计算文件大小与 SHA-256，文本/代码类附件支持在线展开预览：
+
+1. **快捷导入附件**：
+   ```powershell
+   npm.cmd run attach -- <文章slug> <文件或文件夹路径>
+   ```
+   脚本会将文件复制到 `assets/posts/<slug>/files/` 并输出可直接粘贴的 Markdown 链接（加 `--list` 可输出 front matter 格式）。
+2. **行内附件卡片**（单独占一行，以 `📎` 开头）：
+   ```markdown
+   [📎 exp.py](/assets/posts/ctfshow-pwn-036/files/exp.py)
+   ```
+3. **文末附件区块**（在 front matter 中添加 `attachments`）：
+   ```yaml
+   attachments:
+     - file: "files/pwn036.zip"
+       title: "题目附件"
+       note: "解压密码 ctfshow"
+   ```
+4. **大文件提示**：GitHub 单文件限制为 100 MB（构建在超过 25 MB 时提醒、超过 95 MB 时报错）。大文件请上传至 GitHub Releases，并在文章中直接填写 `https://` 外链。
+
 ## 本地预览
 
 使用 Node.js 22 或以上版本。在项目目录执行下列命令。

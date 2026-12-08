@@ -103,6 +103,8 @@ p.sendline(payload)
 p.interactive()
 ```
 
+[📎 exp.py](/assets/posts/ctfshow-pwn-036/files/exp.py)
+
 本地运行 `python3 exp.py` 的结果如下：
 
 ![本地运行 exp.py 结果](/assets/posts/ctfshow-pwn-036/exp-run.png)

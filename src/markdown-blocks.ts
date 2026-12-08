@@ -1,9 +1,12 @@
+import { ATTACHMENT_LINE } from "./note-model";
+
 export type Block =
   | { kind: "heading"; text: string; depth: number; id: string }
   | { kind: "paragraph" | "quote"; text: string }
   | { kind: "code"; text: string; language: string }
   | { kind: "list"; ordered: boolean; items: string[] }
   | { kind: "table"; rows: string[][] }
+  | { kind: "attachment"; label: string; href: string }
   | { kind: "rule" };
 
 const fence = /^ {0,3}(~~~+|\x60{3,})\s*([\w+-]*)\s*$/;
@@ -22,7 +25,7 @@ export function parseMarkdown(markdown: string) {
   const isTable = (position: number) => lines[position]?.includes("|") && tableLine.test(lines[position + 1] ?? "");
   const startsBlock = (position: number) => {
     const line = lines[position];
-    return !line?.trim() || fence.test(line) || heading.test(line) || rule.test(line) || bullet.test(line) || quote.test(line) || isTable(position);
+    return !line?.trim() || ATTACHMENT_LINE.test(line) || fence.test(line) || heading.test(line) || rule.test(line) || bullet.test(line) || quote.test(line) || isTable(position);
   };
 
   while (index < lines.length) {
@@ -35,6 +38,11 @@ export function parseMarkdown(markdown: string) {
       while (index < lines.length && !close.test(lines[index])) content.push(lines[index++]);
       if (index < lines.length) index++;
       blocks.push({ kind: "code", text: content.join("\n"), language: codeStart[2] });
+      continue;
+    }
+    const attachment = line.match(ATTACHMENT_LINE);
+    if (attachment) {
+      blocks.push({ kind: "attachment", label: attachment[1].trim(), href: attachment[2] });
       continue;
     }
     const title = line.match(heading);

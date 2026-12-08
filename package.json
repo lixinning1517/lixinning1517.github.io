@@ -3,13 +3,19 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
-  "scripts": { "build": "node build.mjs" },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "attach": "node scripts/attach.mjs"
+  },
   "dependencies": {
     "esbuild": "0.28.0",
     "js-yaml": "4.1.1",
     "lucide-react": "1.31.0",
     "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "react-dom": "19.2.6",
+    "shiki": "3.23.0"
   }
 }

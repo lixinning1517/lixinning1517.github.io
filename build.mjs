@@ -1,8 +1,10 @@
-import { cp, lstat, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { cp, lstat, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import yaml from "js-yaml";
+import { bundledLanguages, createHighlighter } from "shiki";
 
 const root = fileURLToPath(new URL("./", import.meta.url));
 const postsDirectory = join(root, "content", "posts");
@@ -17,7 +19,66 @@ await build({
   ...jsx, entryPoints: ["src/render.tsx"], outfile: rendererFile,
   platform: "node", format: "esm", packages: "external",
 });
-const { parseNote, renderPage, toPreview } = await import(pathToFileURL(rendererFile).href);
+const { parseMarkdown, parseNote, renderPage, toPreview, ATTACHMENT_LINE } = await import(pathToFileURL(rendererFile).href);
+
+// ---- Attachments -----------------------------------------------------------
+const WARN_BYTES = 25 * 1024 * 1024;
+const MAX_BYTES = 95 * 1024 * 1024; // GitHub rejects files over 100 MB
+const fileInfoCache = new Map();
+
+async function fileInfo(key, owner) {
+  if (fileInfoCache.has(key)) return fileInfoCache.get(key);
+  const absolute = join(root, ...key.split("/"));
+  if (relative(join(root, "assets"), absolute).startsWith("..")) throw new Error(owner + " 引用的附件不在 assets 目录内：" + key);
+  const info = await stat(absolute).catch(() => null);
+  if (!info?.isFile()) throw new Error(owner + " 引用的附件不存在：" + key);
+  if (info.size > MAX_BYTES) throw new Error(owner + " 的附件 " + key + " 超过 95 MB，请改用 GitHub Releases 并在文中使用外链。");
+  if (info.size > WARN_BYTES) console.warn("⚠ 附件较大（" + (info.size / 1048576).toFixed(1) + " MB）：" + key + "，建议压缩或改用 GitHub Releases。");
+  const sha256 = createHash("sha256").update(await readFile(absolute)).digest("hex");
+  const result = { size: info.size, sha256 };
+  fileInfoCache.set(key, result);
+  return result;
+}
+
+function localKey(reference, slug) {
+  if (/^[a-z]+:/i.test(reference) || reference.startsWith("/api/")) return null;
+  let path = reference.replace(/^\.\//, "");
+  if (slug && !/^\/?assets\//.test(path)) path = "assets/posts/" + slug + "/" + path;
+  if (!/^\/?assets\//.test(path)) return null;
+  path = path.replace(/^\//, "").split(/[?#]/)[0];
+  try { return decodeURIComponent(path); } catch { return path; }
+}
+
+async function collectFiles(note, owner) {
+  const keys = [
+    ...note.body.split("\n").map((line) => line.match(ATTACHMENT_LINE)?.[2]).filter(Boolean).map((href) => localKey(href)),
+    ...(note.attachments ?? []).map((item) => localKey(item.file, note.slug)),
+  ].filter(Boolean);
+  if (!keys.length) return undefined;
+  const files = {};
+  for (const key of keys) files[key] = await fileInfo(key, owner);
+  return files;
+}
+
+// ---- Syntax highlighting (build time, zero client JS) ---------------------
+const highlighter = await createHighlighter({ themes: ["github-dark-default", "github-light-default"], langs: [] });
+
+async function highlightBlocks(body) {
+  const highlights = {};
+  const blocks = parseMarkdown(body);
+  for (const [index, block] of blocks.entries()) {
+    if (block.kind !== "code") continue;
+    const lang = block.language.toLowerCase();
+    if (!lang || !(lang in bundledLanguages)) continue;
+    if (!highlighter.getLoadedLanguages().includes(lang)) await highlighter.loadLanguage(lang);
+    const html = highlighter.codeToHtml(block.text, {
+      lang, themes: { dark: "github-dark-default", light: "github-light-default" }, defaultColor: false,
+    });
+    const inner = html.match(/<code>([\s\S]*)<\/code>/);
+    if (inner) highlights[index] = inner[1];
+  }
+  return Object.keys(highlights).length ? highlights : undefined;
+}
 
 async function readPost(file) {
   const slug = file.name.slice(0, -3);
@@ -30,8 +91,11 @@ async function readPost(file) {
   const metadata = yaml.load(frontMatter[1], { filename: file.name, schema: yaml.JSON_SCHEMA });
   if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) throw new Error(file.name + " 的文章信息格式有误。");
   const note = parseNote({ tags: [], ...metadata, body: frontMatter[2], published: true });
-  if (!note) throw new Error(file.name + " 的标题、分类、日期、标签或正文有误。请参考写作模板。");
-  return { ...note, slug, revision: 1, sample: metadata.sample === true };
+  if (!note) throw new Error(file.name + " 的标题、分类、日期、标签、附件或正文有误。请参考写作模板。");
+  const full = { ...note, slug, revision: 1, sample: metadata.sample === true };
+  const files = await collectFiles(full, file.name);
+  const highlights = await highlightBlocks(full.body);
+  return { ...full, ...(files ? { files } : {}), ...(highlights ? { highlights } : {}) };
 }
 
 const postFiles = (await readdir(postsDirectory, { withFileTypes: true }))
