@@ -6,12 +6,12 @@ platform: "CTFshow"
 tags: ["Pwn", "ret2libc", "32位", "GOT", "原理笔记"]
 summary: "结合 pwn_045 程序结构，系统梳理动态链接中 PLT/GOT 延迟绑定、write 与 puts 输出行为差异、以及标准库 libc 中自带字符串的定位原理。"
 attachments:
-  - file: "files/pwn"
-    title: "题目附件 pwn"
-    note: "ELF 可执行文件"
+  - file: "files/pwn045.zip"
+    title: "题目二进制附件（ELF 32-bit）"
+    note: "解压后为可执行文件 pwn"
   - file: "files/exp.py"
-    title: "EXP 脚本"
-    note: "pwntools 解题脚本"
+    title: "ret2libc 解题脚本"
+    note: "支持在线展开预览"
 ---
 
 ## 题目信息
